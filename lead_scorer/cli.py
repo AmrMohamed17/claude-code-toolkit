@@ -1,4 +1,5 @@
 """Click CLI group with commands for lead scoring, listing, and stats."""
+
 from collections import Counter
 
 import click
@@ -52,7 +53,9 @@ def score(name: str, email: str, company: str, source: str, interest: str) -> No
 
 
 @cli.command(name="list")
-@click.option("--score", "score_filter", default=None, help="Filter by score: hot, warm, or cold")
+@click.option(
+    "--score", "score_filter", default=None, help="Filter by score: hot, warm, or cold"
+)
 def list_leads(score_filter: str | None) -> None:
     """List all leads in a table."""
     try:
