@@ -5,7 +5,7 @@ import httpx
 
 from .config import GEMINI_API_KEY
 
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
+GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
 
 
 def score_lead(name: str, email: str, company: str, source: str, interest: str) -> dict:
@@ -19,7 +19,6 @@ def score_lead(name: str, email: str, company: str, source: str, interest: str) 
     try:
         resp = httpx.post(
             GEMINI_URL,
-            params={"key": GEMINI_API_KEY},
             json={"contents": [{"parts": [{"text": prompt}]}]},
             timeout=30,
         )
