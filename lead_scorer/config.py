@@ -1,3 +1,4 @@
+"""Environment variable configuration for Supabase and Gemini API."""
 import os
 from dotenv import load_dotenv
 

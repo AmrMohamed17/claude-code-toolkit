@@ -1,3 +1,4 @@
+"""Supabase I/O via httpx for leads and activity_log tables."""
 import httpx
 
 from .config import SUPABASE_KEY, SUPABASE_URL

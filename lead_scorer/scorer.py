@@ -1,3 +1,4 @@
+"""Gemini API integration for lead scoring with JSON response parsing."""
 import json
 import re
 
@@ -9,7 +10,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5
 
 
 def _sanitize(value: str, max_length: int) -> str:
-    """Strip whitespace, remove control characters, and truncate."""
+    """Strip whitespace, remove control characters, and truncate to max_length."""
     return re.sub(r"[\x00-\x1f\x7f]", " ", value.strip())[:max_length]
 
 

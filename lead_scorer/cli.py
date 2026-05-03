@@ -1,3 +1,4 @@
+"""Click CLI group with commands for lead scoring, listing, and stats."""
 from collections import Counter
 
 import click
