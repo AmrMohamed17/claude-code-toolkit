@@ -37,7 +37,7 @@ def save_lead(
         resp.raise_for_status()
         return resp.json()[0]
     except httpx.HTTPStatusError as e:
-        raise RuntimeError(f"Supabase error {e.response.status_code}: {e.response.text}") from e
+        raise RuntimeError(f"Database operation failed (HTTP {e.response.status_code})") from e
 
 
 def log_activity(lead_id: str, action: str, details: str) -> None:
@@ -50,7 +50,7 @@ def log_activity(lead_id: str, action: str, details: str) -> None:
         )
         resp.raise_for_status()
     except httpx.HTTPStatusError as e:
-        raise RuntimeError(f"Supabase error {e.response.status_code}: {e.response.text}") from e
+        raise RuntimeError(f"Database operation failed (HTTP {e.response.status_code})") from e
 
 
 def get_leads(score_filter: str | None = None) -> list[dict]:
@@ -63,7 +63,7 @@ def get_leads(score_filter: str | None = None) -> list[dict]:
         resp.raise_for_status()
         return resp.json()
     except httpx.HTTPStatusError as e:
-        raise RuntimeError(f"Supabase error {e.response.status_code}: {e.response.text}") from e
+        raise RuntimeError(f"Database operation failed (HTTP {e.response.status_code})") from e
 
 
 def get_recent_activity(limit: int = 5) -> list[dict]:
@@ -77,4 +77,4 @@ def get_recent_activity(limit: int = 5) -> list[dict]:
         resp.raise_for_status()
         return resp.json()
     except httpx.HTTPStatusError as e:
-        raise RuntimeError(f"Supabase error {e.response.status_code}: {e.response.text}") from e
+        raise RuntimeError(f"Database operation failed (HTTP {e.response.status_code})") from e
