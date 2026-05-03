@@ -25,3 +25,19 @@ Collection of AI-powered CLI tools for sales and marketing automation.
 ## Git Workflow
 - Descriptive commit messages
 - One feature per commit
+
+## Supabase Config
+- Project URL and key are in .env
+- Tables: leads (id, name, email, company, source, interest, score, status, created_at), activity_log (id, lead_id, action, details, created_at)
+- Use httpx for all Supabase API calls, not the supabase SDK
+- Always include apikey and Authorization headers
+
+## Error Handling
+- Wrap all API calls in try/except
+- Show user-friendly error messages with Rich console.print("[red]Error: ...[/red]")
+- Never expose API keys in error messages
+
+## Project Structure
+- Each tool is a self-contained folder with its own cli.py, README.md
+- Shared config loading from root .env
+- Entry point for each tool: python -m lead_scorer.cli (etc.)
