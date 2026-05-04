@@ -49,7 +49,7 @@ httpx.get(f"{_BASE}/activity_log", headers=_HEADERS, params={"order": "created_a
 
 ### Gemini API pattern
 
-POST to `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}` with body `{"contents": [{"parts": [{"text": prompt}]}]}`. Extract JSON from the response text with `re.search(r"\{.*\}", text, re.DOTALL)` — Gemini may wrap the JSON in markdown fences.
+POST to `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent` with header `x-goog-api-key: {GEMINI_API_KEY}` and body `{"contents": [{"parts": [{"text": prompt}]}]}`. Extract JSON from the response text with `re.search(r"\{.*\}", text, re.DOTALL)` — Gemini may wrap the JSON in markdown fences. Always sanitize user inputs before embedding in prompts: strip whitespace, remove control characters (`re.sub(r"[\x00-\x1f\x7f]", " ", value.strip())`), and truncate to safe lengths.
 
 ## Supabase Schema
 
@@ -66,3 +66,8 @@ Tool folder names must use underscores (`lead_scorer/`), not hyphens, to be impo
 - Docstrings on all functions and classes
 - Rich for all terminal output; score colors: hot=red, warm=yellow, cold=blue
 - Raise `RuntimeError` from `database.py` and AI modules; catch only in `cli.py`
+
+## Hooks (configured in `.claude/settings.json`)
+
+- **PostToolUse**: black auto-formats any `.py` file after every Edit or Write — no need to run black manually.
+- **PreToolUse**: edits to `.env` are blocked by policy; update `.env` manually in the terminal instead.
