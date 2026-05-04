@@ -41,7 +41,11 @@ _TEMPLATES = {
 
 @click.group()
 def cli() -> None:
-    """Generate, validate, and explore n8n automation workflows with AI."""
+    """Generate, validate, and explore n8n automation workflows with AI.
+
+    Returns:
+        None.
+    """
     pass
 
 
@@ -58,10 +62,13 @@ def generate(description: str, output: str | None) -> None:
 
     Args:
         description: Plain English description of the automation to build.
-        output: Optional output file path.
+        output: Optional output file path. If None, auto-generates filename from description.
 
     Returns:
-        None. Saves the workflow JSON to a file and previews it.
+        None. Saves the workflow JSON to a file and previews it in the console.
+
+    Raises:
+        RuntimeError: If the Gemini API call fails.
 
     Example:
         >>> generate("Send Slack message when webhook fires")
@@ -115,6 +122,9 @@ def validate(file: str) -> None:
     Returns:
         None. Prints validation results to the console.
 
+    Raises:
+        No exceptions raised; errors are displayed via console output.
+
     Example:
         >>> validate("workflow_send_slack.json")
     """
@@ -154,6 +164,9 @@ def templates() -> None:
 
     Returns:
         None. Prints a table of workflow templates to the console.
+
+    Example:
+        >>> templates()
     """
     table = Table(title="Workflow Templates", box=box.ROUNDED)
     table.add_column("Name", style="cyan", no_wrap=True)

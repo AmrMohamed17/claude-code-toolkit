@@ -83,7 +83,19 @@ _EXAMPLE_SCHEDULE_SLACK = {
 
 
 def _sanitize(value: str, max_length: int) -> str:
-    """Strip whitespace, remove control characters, and truncate to max_length."""
+    """Strip whitespace, remove control characters, and truncate to max_length.
+
+    Args:
+        value: The string to sanitize.
+        max_length: Maximum allowed length after sanitization.
+
+    Returns:
+        Sanitized string with whitespace trimmed, newlines replaced, and control characters removed.
+
+    Example:
+        >>> _sanitize("  hello\\nworld\\x00  ", 20)
+        'hello world '
+    """
     value = value.strip().replace("\n", " ").replace("\r", " ")
     return re.sub(r"[\x00-\x1f\x7f]", " ", value)[:max_length]
 
