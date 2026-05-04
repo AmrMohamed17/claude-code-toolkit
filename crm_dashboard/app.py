@@ -17,7 +17,19 @@ _HEADERS = {
 
 
 def _fetch_leads() -> list[dict]:
-    """Fetch all leads from Supabase ordered by creation date descending."""
+    """Fetch all leads from Supabase ordered by creation date descending.
+
+    Returns:
+        A list of lead dictionaries from the Supabase leads table.
+
+    Raises:
+        httpx.HTTPStatusError: If the HTTP request returns an error status.
+        httpx.RequestError: If the HTTP request fails.
+
+    Example:
+        >>> leads = _fetch_leads()
+        >>> print(leads[0]['name'])
+    """
     resp = httpx.get(
         f"{_BASE}/leads",
         headers=_HEADERS,
@@ -29,7 +41,22 @@ def _fetch_leads() -> list[dict]:
 
 
 def _fetch_activity(limit: int = 10) -> list[dict]:
-    """Fetch the most recent activity_log entries."""
+    """Fetch the most recent activity log entries from Supabase.
+
+    Args:
+        limit: Maximum number of activity log entries to return. Defaults to 10.
+
+    Returns:
+        A list of activity log dictionaries ordered by creation date descending.
+
+    Raises:
+        httpx.HTTPStatusError: If the HTTP request returns an error status.
+        httpx.RequestError: If the HTTP request fails.
+
+    Example:
+        >>> activity = _fetch_activity(limit=5)
+        >>> print(activity[0]['action'])
+    """
     resp = httpx.get(
         f"{_BASE}/activity_log",
         headers=_HEADERS,
@@ -42,7 +69,19 @@ def _fetch_activity(limit: int = 10) -> list[dict]:
 
 @app.route("/")
 def dashboard() -> str:
-    """Render the CRM dashboard with leads, activity, and aggregated stats."""
+    """Render the CRM dashboard with leads, activity, and aggregated stats.
+
+    Fetches leads and activity log from Supabase, aggregates lead counts by
+    score and source, and renders the dashboard template with all data.
+
+    Returns:
+        Rendered HTML string for the dashboard page.
+
+    Example:
+        >>> response = dashboard()
+        >>> 'hot_count' in str(response)
+        True
+    """
     try:
         leads = _fetch_leads()
         activity = _fetch_activity()
