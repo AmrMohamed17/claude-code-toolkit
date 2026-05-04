@@ -2,3 +2,4 @@ click
 rich
 python-dotenv
 httpx
+flask

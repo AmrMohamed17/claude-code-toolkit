@@ -1,0 +1,31 @@
+--lead_scorer
+	1. python -m lead_scorer.cli score --name "Test User" --email "test@demo.com" --company "DemoCorp" --source "website" --interest "CRM automation"
+	2. python -m lead_scorer.cli list --score (hot/warm/cold)
+	3. python -m lead_scorer.cli stats
+
+
+--email_writer
+	1. python -m email_writer.cli generate --name "Sarah Chen" --company "TechStartup Inc" --interest "AI-powered CRM" --tone professional
+	2. python -m email_writer.cli templates
+	3. python -m email_writer.cli send-test --to amrm88289@gmal.com --template intro --name "Jane" --company "Acme" --interest "automation"
+	4. python -m email_writer.cli send --to amrm88289@gmail.com --name "Jane" --company "Acme" --interest "marketing automation" --tone casual
+	
+	
+	
+--workflow_gen
+	1. python -m workflow_gen.cli templates
+	2. python -m workflow_gen.cli generate "every hour check Stripe for failed payments and alert Slack"
+	3. python -m workflow_gen.cli validate workflow_every_hour_check_stripe_for_failed_p.json
+
+
+	
+	
+--crm-dashboard
+	1. python -m crm_dashboard.app
+
+
+
+
+
+	
+
