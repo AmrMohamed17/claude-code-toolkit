@@ -6,6 +6,7 @@ import smtplib
 from email.mime.text import MIMEText
 
 import click
+import httpx
 from rich import box
 from rich.console import Console
 from rich.panel import Panel
@@ -149,6 +150,98 @@ def send_test(
                 border_style="green",
             )
         )
+    except RuntimeError as e:
+        console.print(f"[red]Error: {e}[/red]")
+    except smtplib.SMTPException as e:
+        console.print(f"[red]SMTP error: {e}[/red]")
+
+
+@cli.command()
+@click.option("--to", "to_email", required=True, help="Recipient email address")
+@click.option("--name", required=True, help="Recipient's full name")
+@click.option("--company", required=True, help="Recipient's company")
+@click.option("--interest", required=True, help="What the lead is interested in")
+@click.option(
+    "--tone",
+    default="professional",
+    show_default=True,
+    type=click.Choice(TONES),
+    help="Email tone",
+)
+def send(to_email: str, name: str, company: str, interest: str, tone: str) -> None:
+    """Generate a personalized email with Gemini and send it via Gmail SMTP.
+
+    Args:
+        to_email: Recipient email address.
+        name: Recipient's full name.
+        company: Recipient's company.
+        interest: What the lead is interested in.
+        tone: Email tone ('professional', 'casual', or 'urgent').
+
+    Returns:
+        None. Displays the sent email and logs to Supabase if configured.
+
+    Example:
+        >>> send("jane@co.com", "Jane", "Acme Corp", "automation", "professional")
+    """
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", to_email):
+        console.print(f"[red]Error: '{to_email}' is not a valid email address[/red]")
+        return
+
+    gmail_user = os.getenv("GMAIL_USER", "")
+    gmail_password = os.getenv("GMAIL_APP_PASSWORD", "")
+    if not gmail_user or not gmail_password:
+        console.print(
+            "[red]Error: GMAIL_USER and GMAIL_APP_PASSWORD must be set in .env[/red]"
+        )
+        return
+
+    try:
+        with console.status("[bold green]Generating email with Gemini..."):
+            email = generate_email(name, company, interest, tone)
+
+        msg = MIMEText(email["body"])
+        msg["Subject"] = email["subject"]
+        msg["From"] = gmail_user
+        msg["To"] = to_email
+
+        with console.status(f"[bold green]Sending to {to_email}..."):
+            with smtplib.SMTP("smtp.gmail.com", 587) as server:
+                server.starttls()
+                server.login(gmail_user, gmail_password)
+                server.sendmail(gmail_user, to_email, msg.as_string())
+
+        console.print(
+            Panel(
+                f"[bold]To:[/bold]      {to_email}\n"
+                f"[bold]Subject:[/bold] {email['subject']}\n\n"
+                f"{email['body']}",
+                title=f"[bold green]Email Sent[/bold green] — [cyan]{tone}[/cyan]",
+                border_style="green",
+            )
+        )
+
+        supabase_url = os.getenv("SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_KEY")
+        if supabase_url and supabase_key:
+            try:
+                httpx.post(
+                    f"{supabase_url}/rest/v1/activity_log",
+                    headers={
+                        "apikey": supabase_key,
+                        "Authorization": f"Bearer {supabase_key}",
+                        "Content-Type": "application/json",
+                        "Prefer": "return=minimal",
+                    },
+                    json={
+                        "action": "email_sent",
+                        "details": f"to={to_email} company={company} tone={tone} subject={email['subject']}",
+                    },
+                    timeout=10,
+                )
+            except Exception:
+                pass
+
     except RuntimeError as e:
         console.print(f"[red]Error: {e}[/red]")
     except smtplib.SMTPException as e:
