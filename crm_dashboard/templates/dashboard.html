@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Nurture CRM Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    header h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 0.02em; }
+    header span { font-size: 0.85rem; opacity: 0.6; }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+    /* ── Score cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-left: 5px solid transparent;
+    }
+    .card .label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.55; }
+    .card .value { font-size: 2.4rem; font-weight: 700; margin-top: 0.3rem; line-height: 1; }
+    .card.hot  { border-color: #e53e3e; } .card.hot  .value { color: #e53e3e; }
+    .card.warm { border-color: #d69e2e; } .card.warm .value { color: #d69e2e; }
+    .card.cold { border-color: #3182ce; } .card.cold .value { color: #3182ce; }
+    .card.total { border-color: #6b46c1; } .card.total .value { color: #6b46c1; }
+
+    /* ── Layout row ── */
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Panels ── */
+    .panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .panel h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1.1rem;
+      color: #1a1a2e;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 0.7rem;
+    }
+
+    /* ── Leads table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th {
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      background: #f7f8fa;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #555;
+      border-bottom: 2px solid #eee;
+    }
+    td {
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-hot  { background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; }
+    .badge-warm { background: #fffbeb; color: #b7791f; border: 1px solid #fbd38d; }
+    .badge-cold { background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
+
+    .empty { text-align: center; padding: 2.5rem; color: #aaa; font-size: 0.9rem; }
+
+    /* ── Activity timeline ── */
+    .timeline { list-style: none; }
+    .timeline li {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.85rem;
+    }
+    .timeline li:last-child { border-bottom: none; }
+    .tl-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #6b46c1;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .tl-body { flex: 1; }
+    .tl-action { font-weight: 600; color: #1a1a2e; }
+    .tl-details { color: #666; margin-top: 1px; }
+    .tl-time { font-size: 0.75rem; color: #aaa; margin-top: 2px; }
+
+    /* ── Chart ── */
+    .chart-wrap { position: relative; height: 240px; }
+
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Lead Nurture CRM Dashboard</h1>
+  <span>{{ total_count }} total lead{{ 's' if total_count != 1 else '' }}</span>
+</header>
+
+<main>
+
+  <!-- Score cards -->
+  <div class="cards">
+    <div class="card hot">
+      <div class="label">Hot Leads</div>
+      <div class="value">{{ hot_count }}</div>
+    </div>
+    <div class="card warm">
+      <div class="label">Warm Leads</div>
+      <div class="value">{{ warm_count }}</div>
+    </div>
+    <div class="card cold">
+      <div class="label">Cold Leads</div>
+      <div class="value">{{ cold_count }}</div>
+    </div>
+    <div class="card total">
+      <div class="label">Total</div>
+      <div class="value">{{ total_count }}</div>
+    </div>
+  </div>
+
+  <!-- Leads table + sidebar -->
+  <div class="row">
+
+    <div class="panel">
+      <h2>All Leads</h2>
+      <div class="table-wrap">
+        {% if leads %}
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Company</th>
+              <th>Source</th>
+              <th>Interest</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lead in leads %}
+            <tr>
+              <td><strong>{{ lead.name or '—' }}</strong></td>
+              <td>{{ lead.email or '—' }}</td>
+              <td>{{ lead.company or '—' }}</td>
+              <td>{{ lead.source or '—' }}</td>
+              <td style="max-width:160px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="{{ lead.interest or '' }}">
+                {{ lead.interest or '—' }}
+              </td>
+              <td>
+                {% if lead.score %}
+                  <span class="badge badge-{{ lead.score }}">{{ lead.score }}</span>
+                {% else %}—{% endif %}
+              </td>
+              <td>{{ lead.status or '—' }}</td>
+              <td>{{ (lead.created_at or '')[:10] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <div class="empty">No leads found.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar: activity + chart -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+      <div class="panel">
+        <h2>Recent Activity</h2>
+        {% if activity %}
+        <ul class="timeline">
+          {% for item in activity %}
+          <li>
+            <div class="tl-dot"></div>
+            <div class="tl-body">
+              <div class="tl-action">{{ item.action or 'action' }}</div>
+              <div class="tl-details">{{ item.details or '' }}</div>
+              <div class="tl-time">{{ (item.created_at or '')[:16].replace('T', ' ') }}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+          <div class="empty">No activity yet.</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2>Leads by Source</h2>
+        <div class="chart-wrap">
+          <canvas id="sourceChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const labels = {{ source_labels | tojson }};
+  const data   = {{ source_data   | tojson }};
+
+  new Chart(document.getElementById("sourceChart"), {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        label: "Leads",
+        data,
+        backgroundColor: [
+          "#6b46c1","#3182ce","#d69e2e","#e53e3e","#38a169",
+          "#dd6b20","#319795","#805ad5","#e53e3e","#2b6cb0",
+        ],
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1, font: { size: 11 } },
+          grid: { color: "#f0f0f0" }
+        },
+        x: {
+          ticks: { font: { size: 11 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
